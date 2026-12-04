@@ -328,7 +328,8 @@ class ProductProduct(models.Model):
         """Kanban only: grouped and sorted by the on-hand signal; cards also show the forecast."""
         domain = self._stock_cover_report_domain()
         # Refresh the stored signals before filtering by color (avoids mixed columns on first load).
-        products = self.search(domain)
+        # sudo: inventory users only read products, but refreshing the stored signal writes them.
+        products = self.search(domain).sudo()
         if products:
             products._compute_stock_cover_metrics()
             products._compute_stock_cover_metrics_store()
